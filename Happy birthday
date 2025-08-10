@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>بطاقة تهنئة</title>
+  <style>
+    :root{--bg1:#0f172a;--bg2:#1f2937;--accent:#ff3b3b;--glass: rgba(255,255,255,0.06)}
+    html,body{height:100%;margin:0;font-family: "Tajawal", "Tahoma", Arial, sans-serif;background: linear-gradient(180deg,var(--bg1),var(--bg2));color:#fff}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:30px}
+    .card{width:min(880px,96%);background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));border-radius:20px;padding:28px;box-shadow:0 10px 30px rgba(2,6,23,0.6);position:relative;overflow:hidden}
+    .card-header{display:flex;gap:16px;align-items:center}
+    .badge{background:var(--glass);backdrop-filter:blur(6px);padding:10px 14px;border-radius:12px;font-weight:700;color:#ffecec}
+    h1{margin:0;font-size:40px;line-height:1.05;color:var(--accent);text-shadow:0 6px 20px rgba(255,59,59,0.12)}
+    p.lead{margin:12px 0 22px;font-size:20px;color:#f3f4f6}
+.art{display:flex;gap:14px;align-items:center}
+    .glow-circle{width:110px;height:110px;border-radius:999px;background:radial-gradient(circle at 30% 20%, rgba(255,59,59,0.22), rgba(255,59,59,0.08) 30%, transparent 60%);display:flex;align-items:center;justify-content:center}
+    .glow-circle img{width:86px;height:86px;object-fit:cover;border-radius:12px;}
+
+    .actions{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{background:linear-gradient(180deg,var(--accent),#ff6b6b);border:none;padding:10px 16px;border-radius:12px;color:white;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(255,59,59,0.18)}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.08);color:#fff;font-weight:600}
+
+    .message{margin-top:18px;padding:18px;border-radius:12px;background:rgba(0,0,0,0.18);font-size:18px;line-height:1.6}
+
+    /* confetti canvas covers card */
+    canvas#confetti{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+footer{margin-top:18px;display:flex;justify-content:space-between;align-items:center;color:rgba(255,255,255,0.6);font-size:13px}
+
+    /* small screens */
+    @media (max-width:600px){h1{font-size:28px}.glow-circle{width:76px;height:76px}.glow-circle img{width:60px;height:60px}.card{padding:18px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="card">
+      <canvas id="confetti"></canvas>
+
+      <div class="card-header">
+        <div class="art">
+          <div class="glow-circle">
+            <!-- يمكنك استبدال الصورة بصورتك -->
+            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='86' height='86'><rect width='86' height='86' rx='12' fill='%23ffffff' opacity='.06'/></svg>" alt="logo" id="avatar">
+          </div>
+          <div>
+            <div class="badge">بطاقة خاصة</div>
+            <h1 id="title">🎉 ألف مبروك! 🎉</h1>
+            <p class="lead" id="subtitle">أتمنى لك يوماً مليئاً بالسعادة والنجاح</p>
+          </div>
+        </div>
+        <div style="margin-inline-start:auto;display:flex;flex-direction:column;gap:10px;align-items:flex-end">
+          <div class="actions">
+            <button class="btn" id="playBtn">تشغيل الموسيقى ▶</button>
+            <button class="btn secondary" id="copyBtn">نسخ الرابط</button>
+            <button class="btn secondary" id="editBtn">تحرير النص</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="message" id="messageBox">
+        <p id="message">إلى أحلى الأشخاص — كل سنة وأنت بخير. أتمنى أن تتحقق كل أمنياتك وأن يبقى الفرح رفيق أيامك.</p>
+      </div>
+
+      <footer>
+        <span>أرسلها الآن — سهلة المشاركة</span>
+        <small>بطاقة رقمية • تصميم بسيط</small>
+      </footer>
+   <!-- مخفي: صوت افتراضي يمكن استبداله -->
+      <audio id="bgAudio" loop preload="none">
+        <source src="" type="audio/mpeg">
+      </audio>
+
+    </div>
+  </div>
+
+  <script>
+    // ---- confetti engine بسيط ----
+    const cv = document.getElementById('confetti');
+    const ctx = cv.getContext('2d');
+    function resize(){cv.width = card.clientWidth; cv.height = card.clientHeight}
+    const card = document.getElementById('card');
+    window.addEventListener('resize', resize); resize();
+
+    // particle system
+    const confetti = [];
+    function rand(min,max){return Math.random()*(max-min)+min}
+    function spawn(n=40){for(let i=0;i<n;i++){confetti.push({x:rand(0,cv.width),y:rand(-cv.height,0),vx:rand(-1.5,1.5),vy:rand(1,5),size:rand(6,14),rot:rand(0,360),vr:rand(-8,8),color:['#ff4d4d','#ffd166','#bde0fe','#cdb4db'][Math.floor(rand(0,4))]})}}
+    function update(){ctx.clearRect(0,0,cv.width,cv.height);for(let p of confetti){p.x+=p.vx; p.y+=p.vy; p.vy += 0.06; p.rot += p.vr; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180); ctx.fillStyle=p.color; ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6); ctx.restore()} // remove
+      for(let i=confetti.length-1;i>=0;i--){if(confetti[i].y>cv.height+20) confetti.splice(i,1)}
+      requestAnimationFrame(update)
+    }
+
+    // triggers
+    function celebrate(){spawn(80); if(confetti.length===0) update()}
+
+    // play button & audio handling (autoplay blocked in many browsers)
+    const playBtn = document.getElementById('playBtn');
+    const bgAudio = document.getElementById('bgAudio');
+    playBtn.addEventListener('click',()=>{
+      // if user didn't set src, use a short beep synthesized
+      if(!bgAudio.querySelector('source') || !bgAudio.querySelector('source').src){
+        // small fallback: use WebAudio to play a short pleasant chime
+        try{
+          const A=new (window.AudioContext||window.webkitAudioContext)();
+          const o=A.createOscillator(); const g=A.createGain();
+          o.type='sine'; o.frequency.value=880; g.gain.value=0.0015; o.connect(g); g.connect(A.destination); o.start();
+          g.gain.exponentialRampToValueAtTime(0.0015, A.currentTime+0.01);
+          g.gain.exponentialRampToValueAtTime(0.000001, A.currentTime+1.2); setTimeout(()=>{o.stop()},1200);
+        }catch(e){console.log('WebAudio not supported',e)}
+      } else {
+        bgAudio.play().catch(()=>console.log('autoplay blocked'))
+      }
+      celebrate();
+      playBtn.textContent = 'تشغيل الموسيقى ▶';
+    })
+
+    // copy link (يقوم بنسخ رابط الصفحة الحالية)
+    document.getElementById('copyBtn').addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(location.href);
+        alert('تم نسخ الرابط! أرسله لمن تريد.');
+      }catch(e){prompt('انسخ الرابط يدوياً:', location.href)}
+    })
+
+    // تحرير النص بسرعة (نافذة صغيرة للمستخدم)
+    document.getElementById('editBtn').addEventListener('click', ()=>{
+      const title = prompt('عدّل العنوان:', document.getElementById('title').textContent) || '';
+      const subtitle = prompt('عدّل السطر الصغير:', document.getElementById('subtitle').textContent) || '';
+      const message = prompt('عدّل نص التهنئة:', document.getElementById('message').textContent) || '';
+      document.getElementById('title').textContent = title;
+      document.getElementById('subtitle').textContent = subtitle;
+      document.getElementById('message').textContent = message;
+      // trigger celebration when editing finished
+      celebrate();
+    })
+
+    // enable params in URL (مثلاً ?title=...&msg=...&img=...)
+    function decodeParam(key){const u=new URLSearchParams(location.search); return u.get(key)}
+    const qt = decodeParam('title'); const qs = decodeParam('subtitle'); const qm = decodeParam('msg'); const img = decodeParam('img');
+    if(qt) document.getElementById('title').textContent = decodeURIComponent(qt);
+    if(qs) document.getElementById('subtitle').textContent = decodeURIComponent(qs);
+    if(qm) document.getElementById('message').textContent = decodeURIComponent(qm);
+    if(img) document.getElementById('avatar').src = decodeURIComponent(img);
+
+    // small accessibility: keyboard "c" to copy
+    window.addEventListener('keydown', (e)=>{if(e.key.toLowerCase()==='c'){navigator.clipboard?.writeText(location.href)}})
+
+    // start tiny animation on load
+    window.addEventListener('load', ()=>{setTimeout(celebrate,600)});
+  </script>
+</body>
+</html>
+
+
+حسناً — عملت لك ملف HTML جاهز باسم "بطاقة-تهنئة.html" يحتوي بطاقة تفاعلية بالعربية (RTL) مع تأثير كونفيتي، زر لتشغيل صوت/رنّة، وزر لنسخ الرابط أو تعديل النص مباشرة.
+
+ماذا تحب أفعل الآن؟
+
+أرسل لك الملف للتحميل (أرفعه هنا).
+
+أعدّل النص/الصور حسب رغبتك الآن.
+
+أشرح لك خطوة بخطوة كيف تستضيفه مجانًا على GitHub Pages أو Netlify لكي تحصل على رابط تشاركه.
